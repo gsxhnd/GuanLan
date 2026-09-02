@@ -13,10 +13,10 @@ import (
 
 // SyncExecutor fetches cleaned bars from crawler gRPC and ingests into DuckDB.
 type SyncExecutor struct {
-	Store         *data.Store
-	Crawler       pb.CrawlerServiceClient
-	LookbackDays  int
-	FullHistory   bool
+	Store        *data.Store
+	Crawler      pb.CrawlerServiceClient
+	LookbackDays int
+	FullHistory  bool
 }
 
 func (e *SyncExecutor) Run(ctx context.Context, task data.DataSyncTask) error {
@@ -91,12 +91,22 @@ func (e *SyncExecutor) Run(ctx context.Context, task data.DataSyncTask) error {
 			completeness = min(100.0, float64(len(bars))/500.0*100)
 		}
 		version := fmt.Sprintf("v%s-%s", time.Now().UTC().Format("20060102T150405"), strings.ToLower(msg.GetStockCode()))
-		res, err := e.Store.IngestDailyBars(ctx, msg.GetStockCode(), data.Market(firstMarket(bars)), msg.GetStockCode(), bars, nil, completeness, version)
+		market := firstMarket(bars)
+		if market == "" {
+			market = data.Market(firstActionMarket(msg.GetActions()))
+		}
+		res, err := e.Store.IngestDailyBars(ctx, msg.GetStockCode(), market, msg.GetStockCode(), bars, nil, completeness, version)
 		if err != nil {
 			_ = e.Store.MarkStockSyncFailed(ctx, task.TargetObject)
 			return err
 		}
 		lastVersion = res.DataVersion
+
+		actions := corporateActionsFromPB(msg.GetActions(), market, version)
+		if err := e.Store.IngestCorporateActions(ctx, msg.GetStockCode(), market, actions, version); err != nil {
+			_ = e.Store.MarkStockSyncFailed(ctx, task.TargetObject)
+			return fmt.Errorf("ingest corporate actions: %w", err)
+		}
 	}
 
 	if !got {
@@ -113,6 +123,44 @@ func firstMarket(bars []data.DailyBar) data.Market {
 		return ""
 	}
 	return bars[0].Market
+}
+
+func firstActionMarket(actions []*pb.CorporateAction) string {
+	for _, a := range actions {
+		if a.GetMarket() != "" {
+			return a.GetMarket()
+		}
+	}
+	return ""
+}
+
+func corporateActionsFromPB(src []*pb.CorporateAction, market data.Market, version string) []data.CorporateAction {
+	out := make([]data.CorporateAction, 0, len(src))
+	for _, a := range src {
+		ad, err := time.Parse("2006-01-02", a.GetActionDate())
+		if err != nil {
+			continue
+		}
+		m := data.Market(a.GetMarket())
+		if m == "" {
+			m = market
+		}
+		source := a.GetSource()
+		if source == "" {
+			source = "yfinance"
+		}
+		out = append(out, data.CorporateAction{
+			StockCode:   a.GetStockCode(),
+			Market:      m,
+			ActionDate:  ad,
+			ActionType:  a.GetActionType(),
+			CashAmount:  a.GetCashAmount(),
+			SplitRatio:  a.GetSplitRatio(),
+			Source:      source,
+			DataVersion: version,
+		})
+	}
+	return out
 }
 
 func min(a, b float64) float64 {

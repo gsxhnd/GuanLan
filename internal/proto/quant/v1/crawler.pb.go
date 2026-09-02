@@ -191,19 +191,113 @@ func (x *CleanedDailyBar) GetSource() string {
 	return ""
 }
 
+// CorporateAction is a market-data dividend or split (not portfolio bookkeeping).
+type CorporateAction struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	StockCode     string                 `protobuf:"bytes,1,opt,name=stock_code,json=stockCode,proto3" json:"stock_code,omitempty"`
+	Market        string                 `protobuf:"bytes,2,opt,name=market,proto3" json:"market,omitempty"`
+	ActionDate    string                 `protobuf:"bytes,3,opt,name=action_date,json=actionDate,proto3" json:"action_date,omitempty"`
+	ActionType    string                 `protobuf:"bytes,4,opt,name=action_type,json=actionType,proto3" json:"action_type,omitempty"` // dividend | split
+	CashAmount    float64                `protobuf:"fixed64,5,opt,name=cash_amount,json=cashAmount,proto3" json:"cash_amount,omitempty"`
+	SplitRatio    float64                `protobuf:"fixed64,6,opt,name=split_ratio,json=splitRatio,proto3" json:"split_ratio,omitempty"`
+	Source        string                 `protobuf:"bytes,7,opt,name=source,proto3" json:"source,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CorporateAction) Reset() {
+	*x = CorporateAction{}
+	mi := &file_quant_v1_crawler_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CorporateAction) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CorporateAction) ProtoMessage() {}
+
+func (x *CorporateAction) ProtoReflect() protoreflect.Message {
+	mi := &file_quant_v1_crawler_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CorporateAction.ProtoReflect.Descriptor instead.
+func (*CorporateAction) Descriptor() ([]byte, []int) {
+	return file_quant_v1_crawler_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *CorporateAction) GetStockCode() string {
+	if x != nil {
+		return x.StockCode
+	}
+	return ""
+}
+
+func (x *CorporateAction) GetMarket() string {
+	if x != nil {
+		return x.Market
+	}
+	return ""
+}
+
+func (x *CorporateAction) GetActionDate() string {
+	if x != nil {
+		return x.ActionDate
+	}
+	return ""
+}
+
+func (x *CorporateAction) GetActionType() string {
+	if x != nil {
+		return x.ActionType
+	}
+	return ""
+}
+
+func (x *CorporateAction) GetCashAmount() float64 {
+	if x != nil {
+		return x.CashAmount
+	}
+	return 0
+}
+
+func (x *CorporateAction) GetSplitRatio() float64 {
+	if x != nil {
+		return x.SplitRatio
+	}
+	return 0
+}
+
+func (x *CorporateAction) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
 // FetchDailyBarsResponse is one message per stock (server-streaming).
 type FetchDailyBarsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	StockCode     string                 `protobuf:"bytes,1,opt,name=stock_code,json=stockCode,proto3" json:"stock_code,omitempty"`
 	Bars          []*CleanedDailyBar     `protobuf:"bytes,2,rep,name=bars,proto3" json:"bars,omitempty"`
 	Error         string                 `protobuf:"bytes,3,opt,name=error,proto3" json:"error,omitempty"`
+	Actions       []*CorporateAction     `protobuf:"bytes,4,rep,name=actions,proto3" json:"actions,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *FetchDailyBarsResponse) Reset() {
 	*x = FetchDailyBarsResponse{}
-	mi := &file_quant_v1_crawler_proto_msgTypes[2]
+	mi := &file_quant_v1_crawler_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -215,7 +309,7 @@ func (x *FetchDailyBarsResponse) String() string {
 func (*FetchDailyBarsResponse) ProtoMessage() {}
 
 func (x *FetchDailyBarsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_quant_v1_crawler_proto_msgTypes[2]
+	mi := &file_quant_v1_crawler_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -228,7 +322,7 @@ func (x *FetchDailyBarsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FetchDailyBarsResponse.ProtoReflect.Descriptor instead.
 func (*FetchDailyBarsResponse) Descriptor() ([]byte, []int) {
-	return file_quant_v1_crawler_proto_rawDescGZIP(), []int{2}
+	return file_quant_v1_crawler_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *FetchDailyBarsResponse) GetStockCode() string {
@@ -250,6 +344,13 @@ func (x *FetchDailyBarsResponse) GetError() string {
 		return x.Error
 	}
 	return ""
+}
+
+func (x *FetchDailyBarsResponse) GetActions() []*CorporateAction {
+	if x != nil {
+		return x.Actions
+	}
+	return nil
 }
 
 var File_quant_v1_crawler_proto protoreflect.FileDescriptor
@@ -274,12 +375,26 @@ const file_quant_v1_crawler_proto_rawDesc = "" +
 	"\x03low\x18\x06 \x01(\x01R\x03low\x12\x14\n" +
 	"\x05close\x18\a \x01(\x01R\x05close\x12\x16\n" +
 	"\x06volume\x18\b \x01(\x03R\x06volume\x12\x16\n" +
-	"\x06source\x18\t \x01(\tR\x06source\"|\n" +
+	"\x06source\x18\t \x01(\tR\x06source\"\xe4\x01\n" +
+	"\x0fCorporateAction\x12\x1d\n" +
+	"\n" +
+	"stock_code\x18\x01 \x01(\tR\tstockCode\x12\x16\n" +
+	"\x06market\x18\x02 \x01(\tR\x06market\x12\x1f\n" +
+	"\vaction_date\x18\x03 \x01(\tR\n" +
+	"actionDate\x12\x1f\n" +
+	"\vaction_type\x18\x04 \x01(\tR\n" +
+	"actionType\x12\x1f\n" +
+	"\vcash_amount\x18\x05 \x01(\x01R\n" +
+	"cashAmount\x12\x1f\n" +
+	"\vsplit_ratio\x18\x06 \x01(\x01R\n" +
+	"splitRatio\x12\x16\n" +
+	"\x06source\x18\a \x01(\tR\x06source\"\xb1\x01\n" +
 	"\x16FetchDailyBarsResponse\x12\x1d\n" +
 	"\n" +
 	"stock_code\x18\x01 \x01(\tR\tstockCode\x12-\n" +
 	"\x04bars\x18\x02 \x03(\v2\x19.quant.v1.CleanedDailyBarR\x04bars\x12\x14\n" +
-	"\x05error\x18\x03 \x01(\tR\x05error2g\n" +
+	"\x05error\x18\x03 \x01(\tR\x05error\x123\n" +
+	"\aactions\x18\x04 \x03(\v2\x19.quant.v1.CorporateActionR\aactions2g\n" +
 	"\x0eCrawlerService\x12U\n" +
 	"\x0eFetchDailyBars\x12\x1f.quant.v1.FetchDailyBarsRequest\x1a .quant.v1.FetchDailyBarsResponse0\x01B\x93\x01\n" +
 	"\fcom.quant.v1B\fCrawlerProtoP\x01Z4github.com/gsxhnd/guanlan/internal/proto/quant/v1;v1\xa2\x02\x03QXX\xaa\x02\bQuant.V1\xca\x02\bQuant\\V1\xe2\x02\x14Quant\\V1\\GPBMetadata\xea\x02\tQuant::V1b\x06proto3"
@@ -296,21 +411,23 @@ func file_quant_v1_crawler_proto_rawDescGZIP() []byte {
 	return file_quant_v1_crawler_proto_rawDescData
 }
 
-var file_quant_v1_crawler_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_quant_v1_crawler_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_quant_v1_crawler_proto_goTypes = []any{
 	(*FetchDailyBarsRequest)(nil),  // 0: quant.v1.FetchDailyBarsRequest
 	(*CleanedDailyBar)(nil),        // 1: quant.v1.CleanedDailyBar
-	(*FetchDailyBarsResponse)(nil), // 2: quant.v1.FetchDailyBarsResponse
+	(*CorporateAction)(nil),        // 2: quant.v1.CorporateAction
+	(*FetchDailyBarsResponse)(nil), // 3: quant.v1.FetchDailyBarsResponse
 }
 var file_quant_v1_crawler_proto_depIdxs = []int32{
 	1, // 0: quant.v1.FetchDailyBarsResponse.bars:type_name -> quant.v1.CleanedDailyBar
-	0, // 1: quant.v1.CrawlerService.FetchDailyBars:input_type -> quant.v1.FetchDailyBarsRequest
-	2, // 2: quant.v1.CrawlerService.FetchDailyBars:output_type -> quant.v1.FetchDailyBarsResponse
-	2, // [2:3] is the sub-list for method output_type
-	1, // [1:2] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	2, // 1: quant.v1.FetchDailyBarsResponse.actions:type_name -> quant.v1.CorporateAction
+	0, // 2: quant.v1.CrawlerService.FetchDailyBars:input_type -> quant.v1.FetchDailyBarsRequest
+	3, // 3: quant.v1.CrawlerService.FetchDailyBars:output_type -> quant.v1.FetchDailyBarsResponse
+	3, // [3:4] is the sub-list for method output_type
+	2, // [2:3] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_quant_v1_crawler_proto_init() }
@@ -324,7 +441,7 @@ func file_quant_v1_crawler_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_quant_v1_crawler_proto_rawDesc), len(file_quant_v1_crawler_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

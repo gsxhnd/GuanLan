@@ -66,6 +66,23 @@ type DailyBar struct {
 	DataVersion string    `json:"data_version"`
 }
 
+const (
+	ActionTypeDividend = "dividend"
+	ActionTypeSplit    = "split"
+)
+
+// CorporateAction 市场权益事件（§4.3.1），与组合手记分红分离。
+type CorporateAction struct {
+	StockCode   string    `json:"stock_code"`
+	Market      Market    `json:"market"`
+	ActionDate  time.Time `json:"action_date"`
+	ActionType  string    `json:"action_type"`
+	CashAmount  float64   `json:"cash_amount"`
+	SplitRatio  float64   `json:"split_ratio"`
+	Source      string    `json:"source"`
+	DataVersion string    `json:"data_version"`
+}
+
 // DateRange 缺失数据区间。
 type DateRange struct {
 	Start time.Time `json:"start"`
@@ -177,15 +194,15 @@ type PortfolioTrade struct {
 
 // PortfolioDividend 现金分红（§4.7）。
 type PortfolioDividend struct {
-	DividendID        string    `json:"dividend_id"`
-	DividendDate      time.Time `json:"dividend_date"`
-	StockCode         string    `json:"stock_code"`
-	DividendPerShare  *float64  `json:"dividend_per_share,omitempty"`
-	TotalDividend     float64   `json:"total_dividend"`
-	BonusShareRatio   *float64  `json:"bonus_share_ratio,omitempty"`
-	TransferShareRatio *float64 `json:"transfer_share_ratio,omitempty"`
-	Note              string    `json:"note,omitempty"`
-	CreatedAt         time.Time `json:"created_at"`
+	DividendID         string    `json:"dividend_id"`
+	DividendDate       time.Time `json:"dividend_date"`
+	StockCode          string    `json:"stock_code"`
+	DividendPerShare   *float64  `json:"dividend_per_share,omitempty"`
+	TotalDividend      float64   `json:"total_dividend"`
+	BonusShareRatio    *float64  `json:"bonus_share_ratio,omitempty"`
+	TransferShareRatio *float64  `json:"transfer_share_ratio,omitempty"`
+	Note               string    `json:"note,omitempty"`
+	CreatedAt          time.Time `json:"created_at"`
 }
 
 // CashFlowType 现金流类型。

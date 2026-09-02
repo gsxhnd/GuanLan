@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"strings"
 	"time"
@@ -195,4 +196,102 @@ func inferMarketFromCode(code string) Market {
 		return MarketUS
 	}
 	return entry.Market
+}
+
+// IngestCorporateActions upserts market-data dividends/splits. Empty slice is a no-op.
+func (s *Store) IngestCorporateActions(
+	ctx context.Context,
+	stockCode string,
+	market Market,
+	actions []CorporateAction,
+	dataVersion string,
+) error {
+	if len(actions) == 0 {
+		return nil
+	}
+	stockCode = strings.ToUpper(strings.TrimSpace(stockCode))
+	if stockCode == "" {
+		return fmt.Errorf("stock_code is required")
+	}
+	if dataVersion == "" {
+		dataVersion = fmt.Sprintf("v%s", time.Now().UTC().Format("20060102T150405"))
+	}
+	if market == "" {
+		market = inferMarketFromCode(stockCode)
+	}
+
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	for _, action := range actions {
+		action.StockCode = stockCode
+		if action.Market == "" {
+			action.Market = market
+		}
+		if action.Source == "" {
+			action.Source = "yfinance"
+		}
+		if action.DataVersion == "" {
+			action.DataVersion = dataVersion
+		}
+		if action.ActionType == "" || action.ActionDate.IsZero() {
+			continue
+		}
+		_, err := tx.ExecContext(ctx, `
+			INSERT INTO corporate_actions (
+				stock_code, market, action_date, action_type,
+				cash_amount, split_ratio, source, data_version
+			) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+			ON CONFLICT (stock_code, action_date, action_type, source) DO UPDATE SET
+				market = excluded.market,
+				cash_amount = excluded.cash_amount,
+				split_ratio = excluded.split_ratio,
+				data_version = excluded.data_version
+		`, action.StockCode, action.Market, action.ActionDate, action.ActionType,
+			action.CashAmount, action.SplitRatio, action.Source, action.DataVersion)
+		if err != nil {
+			return fmt.Errorf("ingest corporate action: %w", err)
+		}
+	}
+
+	return tx.Commit()
+}
+
+// ListCorporateActions returns market-data actions for a stock, newest first.
+func (s *Store) ListCorporateActions(ctx context.Context, stockCode string) ([]CorporateAction, error) {
+	stockCode = strings.ToUpper(strings.TrimSpace(stockCode))
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT stock_code, market, action_date, action_type,
+		       cash_amount, split_ratio, source, data_version
+		FROM corporate_actions
+		WHERE stock_code = ?
+		ORDER BY action_date DESC, action_type
+	`, stockCode)
+	if err != nil {
+		return nil, fmt.Errorf("list corporate actions: %w", err)
+	}
+	defer rows.Close()
+
+	var out []CorporateAction
+	for rows.Next() {
+		var a CorporateAction
+		var cash, ratio sql.NullFloat64
+		if err := rows.Scan(
+			&a.StockCode, &a.Market, &a.ActionDate, &a.ActionType,
+			&cash, &ratio, &a.Source, &a.DataVersion,
+		); err != nil {
+			return nil, fmt.Errorf("scan corporate action: %w", err)
+		}
+		if cash.Valid {
+			a.CashAmount = cash.Float64
+		}
+		if ratio.Valid {
+			a.SplitRatio = ratio.Float64
+		}
+		out = append(out, a)
+	}
+	return out, rows.Err()
 }

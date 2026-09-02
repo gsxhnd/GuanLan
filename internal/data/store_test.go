@@ -93,3 +93,62 @@ func TestStoreMigrateAndDataPageQueries(t *testing.T) {
 		t.Fatalf("expected 1 task, got %d", len(tasks))
 	}
 }
+
+func TestIngestCorporateActions(t *testing.T) {
+	store, err := OpenMemory()
+	if err != nil {
+		t.Fatalf("open memory store: %v", err)
+	}
+	t.Cleanup(func() { _ = store.Close() })
+
+	ctx := context.Background()
+	divDate := time.Date(2024, 8, 12, 0, 0, 0, 0, time.UTC)
+	splitDate := time.Date(2020, 8, 31, 0, 0, 0, 0, time.UTC)
+
+	if err := store.IngestCorporateActions(ctx, "AAPL", MarketUS, nil, "v1"); err != nil {
+		t.Fatalf("empty ingest: %v", err)
+	}
+
+	if err := store.IngestCorporateActions(ctx, "AAPL", MarketUS, []CorporateAction{
+		{
+			ActionDate: divDate,
+			ActionType: ActionTypeDividend,
+			CashAmount: 0.25,
+			Source:     "yfinance",
+		},
+		{
+			ActionDate: splitDate,
+			ActionType: ActionTypeSplit,
+			SplitRatio: 4,
+			Source:     "yfinance",
+		},
+	}, "v1"); err != nil {
+		t.Fatalf("ingest: %v", err)
+	}
+
+	// Upsert same dividend with a new amount.
+	if err := store.IngestCorporateActions(ctx, "AAPL", MarketUS, []CorporateAction{
+		{
+			ActionDate: divDate,
+			ActionType: ActionTypeDividend,
+			CashAmount: 0.26,
+			Source:     "yfinance",
+		},
+	}, "v2"); err != nil {
+		t.Fatalf("upsert: %v", err)
+	}
+
+	got, err := store.ListCorporateActions(ctx, "AAPL")
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	if len(got) != 2 {
+		t.Fatalf("expected 2 actions, got %d", len(got))
+	}
+	if got[0].ActionType != ActionTypeDividend || got[0].CashAmount != 0.26 {
+		t.Fatalf("unexpected latest dividend: %+v", got[0])
+	}
+	if got[1].ActionType != ActionTypeSplit || got[1].SplitRatio != 4 {
+		t.Fatalf("unexpected split: %+v", got[1])
+	}
+}

@@ -38,6 +38,21 @@ CREATE TABLE IF NOT EXISTS daily_bars (
 CREATE INDEX IF NOT EXISTS idx_daily_bars_stock_date
 	ON daily_bars (stock_code, trade_date DESC);
 
+CREATE TABLE IF NOT EXISTS corporate_actions (
+	stock_code    VARCHAR NOT NULL,
+	market        VARCHAR NOT NULL,
+	action_date   DATE NOT NULL,
+	action_type   VARCHAR NOT NULL,
+	cash_amount   DOUBLE,
+	split_ratio   DOUBLE,
+	source        VARCHAR NOT NULL DEFAULT 'yfinance',
+	data_version  VARCHAR NOT NULL DEFAULT '',
+	PRIMARY KEY (stock_code, action_date, action_type, source)
+);
+
+CREATE INDEX IF NOT EXISTS idx_corporate_actions_stock_date
+	ON corporate_actions (stock_code, action_date DESC);
+
 CREATE TABLE IF NOT EXISTS data_quality_issues (
 	issue_id      VARCHAR PRIMARY KEY,
 	stock_code    VARCHAR NOT NULL,

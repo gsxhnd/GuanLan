@@ -96,3 +96,69 @@ def fetch_ticker_info(stock_code: str, yfinance_symbol: str | None = None) -> di
     symbol = yfinance_symbol or to_yahoo_symbol(stock_code)
     info = yf.Ticker(symbol).get_info()
     return info if isinstance(info, dict) else {}
+
+
+def _series_action_date(index_value: Any) -> date:
+    ts = pd.Timestamp(index_value)
+    return ts.date()
+
+
+def actions_from_series(
+    stock_code: str,
+    *,
+    dividends: pd.Series | None = None,
+    splits: pd.Series | None = None,
+    source: str = "yfinance",
+) -> list[dict[str, Any]]:
+    """Convert dividend/split Series into action dicts (no I/O)."""
+    code = stock_code.strip().upper()
+    market = infer_market(code)
+    rows: list[dict[str, Any]] = []
+
+    if dividends is not None and not dividends.empty:
+        for idx, value in dividends.items():
+            if pd.isna(value):
+                continue
+            rows.append(
+                {
+                    "stock_code": code,
+                    "market": market,
+                    "action_date": _series_action_date(idx),
+                    "action_type": "dividend",
+                    "cash_amount": float(value),
+                    "split_ratio": 0.0,
+                    "source": source,
+                }
+            )
+
+    if splits is not None and not splits.empty:
+        for idx, value in splits.items():
+            if pd.isna(value):
+                continue
+            rows.append(
+                {
+                    "stock_code": code,
+                    "market": market,
+                    "action_date": _series_action_date(idx),
+                    "action_type": "split",
+                    "cash_amount": 0.0,
+                    "split_ratio": float(value),
+                    "source": source,
+                }
+            )
+
+    rows.sort(key=lambda row: (row["action_date"], row["action_type"]))
+    return rows
+
+
+def fetch_corporate_actions(
+    stock_code: str,
+    *,
+    yfinance_symbol: str | None = None,
+) -> list[dict[str, Any]]:
+    """Fetch cash dividends and splits. Empty list on missing data, never raises for empty."""
+    symbol = yfinance_symbol or to_yahoo_symbol(stock_code)
+    ticker = yf.Ticker(symbol)
+    dividends = ticker.dividends
+    splits = ticker.splits
+    return actions_from_series(stock_code, dividends=dividends, splits=splits)

@@ -13,6 +13,21 @@ from quant.v1 import crawler_pb2, crawler_pb2_grpc
 log = get_logger("quant.crawler.server")
 
 
+def _action_to_pb(row: dict) -> crawler_pb2.CorporateAction:
+    action_date = row.get("action_date")
+    if hasattr(action_date, "isoformat"):
+        action_date = action_date.isoformat()
+    return crawler_pb2.CorporateAction(
+        stock_code=str(row.get("stock_code") or ""),
+        market=str(row.get("market") or ""),
+        action_date=str(action_date or ""),
+        action_type=str(row.get("action_type") or ""),
+        cash_amount=float(row.get("cash_amount") or 0),
+        split_ratio=float(row.get("split_ratio") or 0),
+        source=str(row.get("source") or "yfinance"),
+    )
+
+
 def _bar_to_pb(row) -> crawler_pb2.CleanedDailyBar:
     trade_date = row["trade_date"]
     if hasattr(trade_date, "isoformat"):
@@ -51,9 +66,11 @@ class CrawlerService(crawler_pb2_grpc.CrawlerServiceServicer):
                 )
                 continue
             bars = [_bar_to_pb(row) for _, row in result.bars.iterrows()]
+            actions = [_action_to_pb(row) for row in (result.actions or [])]
             yield crawler_pb2.FetchDailyBarsResponse(
                 stock_code=code,
                 bars=bars,
+                actions=actions,
             )
 
 

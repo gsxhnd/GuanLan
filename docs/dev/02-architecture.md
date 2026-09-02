@@ -32,7 +32,7 @@ flowchart TB
   MO --> PR
 ```
 
-同步链路：cron 或 HTTP 触发 → orchestrator 领取任务 → crawler 取数（每股一消息）→ `Store.IngestDailyBars` 写库 → 更新任务状态。
+同步链路：cron 或 HTTP 触发 → orchestrator 领取任务 → crawler 取数（每股一消息，含日频 K 线与权益事件）→ `Store.IngestDailyBars` / `IngestCorporateActions` 写库 → 更新任务状态。
 
 预测链路：`POST /api/analysis/run` 入队，或 `POST /api/analysis/predict` 按需调用 → prediction gRPC → `predictions` 表 → `GET /api/analysis/results`。
 
@@ -52,7 +52,7 @@ flowchart TB
 | 模块 | 职责 |
 |------|------|
 | `cmd/api` | HTTP、DuckDB、编排、cron 合一进程 |
-| 数据获取 | crawler `FetchDailyBars`；Go 写 `daily_bars` |
+| 数据获取 | crawler `FetchDailyBars`；Go 写 `daily_bars` 与 `corporate_actions` |
 | 数据底座 | DuckDB 表（含 `stock_pool`）、数据版本、训练快照、`predictions` / `model_versions` |
 | 任务调度 | 统一创建、触发、重试；`data_sync` / `analysis` 等 |
 | 关注列表 | `watchlist_items`；添加时写入 `stock_pool`，缺数据则建同步任务 |
@@ -66,7 +66,7 @@ flowchart TB
 | 流程 | 路径 |
 |------|------|
 | 股票池入库 | `uv run python -m quant.tools.pool_csv --csv ...` 经 HTTP `POST /api/data/pool/items` |
-| 股票池日频入库 | cron 入队 → crawler gRPC → `IngestDailyBars` |
+| 股票池日频入库 | cron 入队 → crawler gRPC → `IngestDailyBars` + `IngestCorporateActions` |
 | 用户关注入库 | 添加关注 → `EnsureStockInPool` → 缺失则 `data_sync` |
 | 日频图表 | `GET /api/data/stocks/{code}/daily-bars` |
 | 每日分析 | `POST /api/analysis/run` → prediction gRPC → `predictions` |

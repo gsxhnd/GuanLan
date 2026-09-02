@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
 
 import pandas as pd
 
@@ -17,6 +16,14 @@ class FetchResult:
     bars: pd.DataFrame
     issues: list[validate.QualityIssue]
     error: str | None = None
+    actions: list[dict] | None = None
+
+
+def _fetch_actions(symbol: str) -> list[dict]:
+    try:
+        return yfinance.fetch_corporate_actions(symbol, yfinance_symbol=symbol)
+    except Exception:  # noqa: BLE001 — empty actions is not a fetch failure
+        return []
 
 
 def fetch_stock(
@@ -46,13 +53,19 @@ def fetch_stock(
             )
         cleaned = clean.clean_bars(raw)
         issues = validate.validate_bars(cleaned, symbol)
-        return FetchResult(stock_code=symbol, bars=cleaned, issues=issues)
+        return FetchResult(
+            stock_code=symbol,
+            bars=cleaned,
+            issues=issues,
+            actions=_fetch_actions(symbol),
+        )
     except Exception as exc:  # noqa: BLE001 — surface to gRPC caller
         return FetchResult(
             stock_code=symbol,
             bars=pd.DataFrame(),
             issues=[],
             error=str(exc),
+            actions=[],
         )
 
 

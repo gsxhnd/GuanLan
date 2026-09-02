@@ -23,6 +23,7 @@ def cmd_fetch(args: argparse.Namespace) -> int:
     payload = {
         "stock_code": result.stock_code,
         "bars": len(result.bars),
+        "actions": len(result.actions or []),
         "issues": [i.issue_type for i in result.issues],
         "completeness": pipeline.completeness_ratio(result.bars),
     }

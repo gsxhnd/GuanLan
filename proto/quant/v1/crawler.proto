@@ -24,11 +24,23 @@ message CleanedDailyBar {
   string source = 9;
 }
 
+// CorporateAction is a market-data dividend or split (not portfolio bookkeeping).
+message CorporateAction {
+  string stock_code = 1;
+  string market = 2;
+  string action_date = 3;
+  string action_type = 4; // dividend | split
+  double cash_amount = 5;
+  double split_ratio = 6;
+  string source = 7;
+}
+
 // FetchDailyBarsResponse is one message per stock (server-streaming).
 message FetchDailyBarsResponse {
   string stock_code = 1;
   repeated CleanedDailyBar bars = 2;
   string error = 3;
+  repeated CorporateAction actions = 4;
 }
 
 // CrawlerService is a stateless fetch/clean gRPC API used by cmd/api orchestrator.
