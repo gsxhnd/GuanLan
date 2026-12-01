@@ -9,9 +9,7 @@ export function AppLayout() {
   const { sidebarWidth, sidebarCollapsed } = useUIStore()
 
   const sidebarExpanded = !sidebarCollapsed
-  const layoutSidebarWidth = sidebarExpanded
-    ? sidebarWidth
-    : SIDEBAR_ICON_WIDTH
+  const layoutSidebarWidth = sidebarExpanded ? sidebarWidth : SIDEBAR_ICON_WIDTH
 
   return (
     <div className="flex h-svh bg-background text-foreground">

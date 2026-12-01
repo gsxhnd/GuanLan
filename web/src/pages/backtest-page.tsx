@@ -41,9 +41,7 @@ export function BacktestPage() {
       <PageHeader
         title="策略回测"
         description="选择股票范围、时间区间与基准，基于固定数据版本执行回测并生成报告。"
-        actions={
-          <Button size="sm">新建回测</Button>
-        }
+        actions={<Button size="sm">新建回测</Button>}
       />
 
       <ContentCard title="回测任务" noPadding bodyClassName="p-0">
@@ -76,11 +74,7 @@ export function BacktestPage() {
                 <DataTableTd numeric>{row.return}</DataTableTd>
                 <DataTableTd numeric>{row.drawdown}</DataTableTd>
                 <DataTableTd>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={!row.reportReady}
-                  >
+                  <Button variant="ghost" size="sm" disabled={!row.reportReady}>
                     报告
                   </Button>
                 </DataTableTd>

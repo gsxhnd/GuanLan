@@ -31,11 +31,7 @@ import {
   type Task,
 } from "@/lib/api"
 import { useToast } from "@/hooks/use-toast"
-import {
-  formatPrice,
-  formatVol,
-  marketLabel,
-} from "@/lib/format"
+import { formatPrice, formatVol, marketLabel } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 const CHART_RANGES = [
@@ -71,11 +67,6 @@ function taskStatusLabel(status: string): StockStatus {
   if (status === "ready") return "ready"
   if (status === "syncing") return "syncing"
   return "missing"
-}
-
-function formatUpdated(iso?: string) {
-  if (!iso) return "—"
-  return iso.slice(0, 10)
 }
 
 export function DataPage() {
@@ -119,7 +110,8 @@ export function DataPage() {
     setError(null)
     loadMeta()
       .catch((err) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : "加载失败")
+        if (!cancelled)
+          setError(err instanceof Error ? err.message : "加载失败")
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -154,7 +146,9 @@ export function DataPage() {
   )
 
   const failedTask = tasks.find((t) => t.status === "failed")
-  const runningTask = tasks.find((t) => t.status === "running" || t.status === "pending")
+  const runningTask = tasks.find(
+    (t) => t.status === "running" || t.status === "pending"
+  )
 
   const chartCloses = bars.map((b) => b.close)
   const chartVolumes = bars.map((b) => b.volume)
@@ -178,7 +172,12 @@ export function DataPage() {
         title="行情与数据"
         description="浏览 DuckDB 日频数据 · 价格与成交量来自标准化表"
         actions={
-          <Button variant="secondary" size="sm" onClick={handleManualSync} disabled={!displayStock}>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={handleManualSync}
+            disabled={!displayStock}
+          >
             手动同步
           </Button>
         }
@@ -199,7 +198,9 @@ export function DataPage() {
           status="failed"
           detail={`任务 ${failedTask.taskId.slice(0, 8)}… · ${failedTask.triggerMethod}`}
           failureReason={failedTask.failureReason}
-          onViewLog={() => showToast(failedTask.logRef ?? "日志入口 · Phase 2 接入")}
+          onViewLog={() =>
+            showToast(failedTask.logRef ?? "日志入口 · Phase 2 接入")
+          }
           onRetry={() => showToast("请在任务中心重试 · /api/tasks/{id}/retry")}
         />
       )}
@@ -223,7 +224,9 @@ export function DataPage() {
             onChange={(e) => setQuery(e.target.value)}
           />
           <Select value={market} onValueChange={(v) => v && setMarket(v)}>
-            <SelectTrigger className="min-w-28"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="min-w-28">
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">全部市场</SelectItem>
               <SelectItem value="A">A 股</SelectItem>
@@ -231,7 +234,9 @@ export function DataPage() {
             </SelectContent>
           </Select>
           <Select value={status} onValueChange={(v) => v && setStatus(v)}>
-            <SelectTrigger className="min-w-28"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="min-w-28">
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">全部状态</SelectItem>
               <SelectItem value="ready">就绪</SelectItem>
@@ -240,7 +245,9 @@ export function DataPage() {
             </SelectContent>
           </Select>
           <Select value={sort} onValueChange={(v) => v && setSort(v)}>
-            <SelectTrigger className="min-w-28"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="min-w-28">
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="code">按代码</SelectItem>
               <SelectItem value="name">按名称</SelectItem>
@@ -261,8 +268,8 @@ export function DataPage() {
                   {displayStock.stockName} ({displayStock.stockCode})
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {marketLabel(displayStock.market as "A" | "US")} · 日频 OHLCV · 完整率{" "}
-                  {displayStock.completeness.toFixed(1)}%
+                  {marketLabel(displayStock.market as "A" | "US")} · 日频 OHLCV
+                  · 完整率 {displayStock.completeness.toFixed(1)}%
                   {bars[0]?.qualityStatus && ` · 质量 ${bars[0].qualityStatus}`}
                 </p>
               </div>
@@ -275,7 +282,10 @@ export function DataPage() {
                     variant="ghost"
                     size="sm"
                     aria-pressed={range === item.days}
-                    className={cn(range === item.days && "bg-muted font-medium text-foreground")}
+                    className={cn(
+                      range === item.days &&
+                        "bg-muted font-medium text-foreground"
+                    )}
                     onClick={() => setRange(item.days)}
                   >
                     {item.label}
@@ -286,23 +296,55 @@ export function DataPage() {
           >
             <div className="flex flex-wrap gap-x-6 gap-y-3 border-b px-5 pb-4">
               {[
-                { label: "开", value: formatPrice(displayStock.open, displayStock.market as "A" | "US") },
-                { label: "高", value: formatPrice(displayStock.high, displayStock.market as "A" | "US"), tone: "up" as const },
-                { label: "低", value: formatPrice(displayStock.low, displayStock.market as "A" | "US"), tone: "down" as const },
-                { label: "收", value: formatPrice(displayStock.close, displayStock.market as "A" | "US") },
+                {
+                  label: "开",
+                  value: formatPrice(
+                    displayStock.open,
+                    displayStock.market as "A" | "US"
+                  ),
+                },
+                {
+                  label: "高",
+                  value: formatPrice(
+                    displayStock.high,
+                    displayStock.market as "A" | "US"
+                  ),
+                  tone: "up" as const,
+                },
+                {
+                  label: "低",
+                  value: formatPrice(
+                    displayStock.low,
+                    displayStock.market as "A" | "US"
+                  ),
+                  tone: "down" as const,
+                },
+                {
+                  label: "收",
+                  value: formatPrice(
+                    displayStock.close,
+                    displayStock.market as "A" | "US"
+                  ),
+                },
                 {
                   label: "涨跌",
                   value: `${displayStock.change >= 0 ? "+" : ""}${displayStock.change.toFixed(2)}%`,
-                  tone: displayStock.change >= 0 ? ("up" as const) : ("down" as const),
+                  tone:
+                    displayStock.change >= 0
+                      ? ("up" as const)
+                      : ("down" as const),
                 },
                 { label: "量", value: formatVol(displayStock.volume) },
               ].map((stat) => (
                 <div key={stat.label} className="flex flex-col gap-0.5">
-                  <span className="text-xs text-muted-foreground">{stat.label}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {stat.label}
+                  </span>
                   <span
                     className={cn(
                       "font-mono text-sm tabular-nums",
-                      stat.tone === "up" && "text-green-600 dark:text-green-500",
+                      stat.tone === "up" &&
+                        "text-green-600 dark:text-green-500",
                       stat.tone === "down" && "text-red-600 dark:text-red-500"
                     )}
                   >
@@ -311,13 +353,23 @@ export function DataPage() {
                 </div>
               ))}
             </div>
-            <div className="px-4 py-3" style={{ height: "clamp(280px, 42vh, 420px)" }}>
-              <PriceVolumeChart closes={chartCloses} volumes={chartVolumes} className="h-full" />
+            <div
+              className="px-4 py-3"
+              style={{ height: "clamp(280px, 42vh, 420px)" }}
+            >
+              <PriceVolumeChart
+                closes={chartCloses}
+                volumes={chartVolumes}
+                className="h-full"
+              />
             </div>
           </ContentCard>
         ) : (
           <ContentCard>
-            <EmptyState title={loading ? "加载中…" : "暂无股票数据"} description="运行 import_stock_pool_csv.py 导入股票池后执行 daily-sync" />
+            <EmptyState
+              title={loading ? "加载中…" : "暂无股票数据"}
+              description="运行 import_stock_pool_csv.py 导入股票池后执行 daily-sync"
+            />
           </ContentCard>
         )}
 
@@ -332,7 +384,10 @@ export function DataPage() {
           bodyClassName="max-h-[calc(100vh-120px)] overflow-auto p-0 xl:max-h-none"
         >
           {stocks.length === 0 ? (
-            <EmptyState title="无匹配股票" description="调整筛选条件或初始化训练数据" />
+            <EmptyState
+              title="无匹配股票"
+              description="调整筛选条件或初始化训练数据"
+            />
           ) : (
             <DataTable>
               <DataTableHead>
@@ -356,25 +411,36 @@ export function DataPage() {
                       selected={isSelected}
                       onClick={() => setSelected(stock.stockCode)}
                     >
-                      <DataTableTd mono className={cn(isSelected && "font-semibold")}>
+                      <DataTableTd
+                        mono
+                        className={cn(isSelected && "font-semibold")}
+                      >
                         {stock.stockCode}
                       </DataTableTd>
                       <DataTableTd>{stock.stockName}</DataTableTd>
-                      <DataTableTd>{marketLabel(stock.market as "A" | "US")}</DataTableTd>
+                      <DataTableTd>
+                        {marketLabel(stock.market as "A" | "US")}
+                      </DataTableTd>
                       <DataTableTd numeric>
                         {formatPrice(stock.close, stock.market as "A" | "US")}
                       </DataTableTd>
                       <DataTableTd
                         numeric
                         className={cn(
-                          chgPositive ? "text-green-600 dark:text-green-500" : "text-red-600 dark:text-red-500"
+                          chgPositive
+                            ? "text-green-600 dark:text-green-500"
+                            : "text-red-600 dark:text-red-500"
                         )}
                       >
                         {chgPositive ? "+" : ""}
                         {stock.change.toFixed(2)}%
                       </DataTableTd>
-                      <DataTableTd numeric>{formatVol(stock.volume)}</DataTableTd>
-                      <DataTableTd numeric>{stock.completeness.toFixed(1)}%</DataTableTd>
+                      <DataTableTd numeric>
+                        {formatVol(stock.volume)}
+                      </DataTableTd>
+                      <DataTableTd numeric>
+                        {stock.completeness.toFixed(1)}%
+                      </DataTableTd>
                       <DataTableTd>{statusBadge(st)}</DataTableTd>
                     </DataTableRow>
                   )
@@ -388,7 +454,10 @@ export function DataPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ContentCard title="股票池" noPadding bodyClassName="p-0">
           {poolItems.length === 0 ? (
-            <EmptyState title="股票池为空" description="运行 scripts/import_stock_pool_csv.py 导入成分股" />
+            <EmptyState
+              title="股票池为空"
+              description="运行 scripts/import_stock_pool_csv.py 导入成分股"
+            />
           ) : (
             <DataTable>
               <DataTableHead>
@@ -404,7 +473,9 @@ export function DataPage() {
                     <DataTableTd mono>{item.yfinanceSymbol}</DataTableTd>
                     <DataTableTd mono>{item.originalCode}</DataTableTd>
                     <DataTableTd>{item.stockName}</DataTableTd>
-                    <DataTableTd>{marketLabel(item.market as "A" | "US")}</DataTableTd>
+                    <DataTableTd>
+                      {marketLabel(item.market as "A" | "US")}
+                    </DataTableTd>
                     <DataTableTd>{item.source}</DataTableTd>
                   </DataTableRow>
                 ))}
@@ -444,7 +515,9 @@ export function DataPage() {
                               ? "danger"
                               : "warn"
                         }
-                        dot={task.status === "success" || task.status === "running"}
+                        dot={
+                          task.status === "success" || task.status === "running"
+                        }
                       >
                         {task.status}
                       </StatusBadge>

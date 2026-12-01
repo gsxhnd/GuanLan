@@ -66,9 +66,7 @@ export function TaskStatusBanner({
           )}
         </div>
 
-        {detail && (
-          <p className="text-muted-foreground">{detail}</p>
-        )}
+        {detail && <p className="text-muted-foreground">{detail}</p>}
 
         {status === "failed" && failureReason && (
           <div className="rounded-md border border-red-600/20 bg-background/60 px-3 py-2">

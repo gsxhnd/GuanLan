@@ -9,10 +9,7 @@ type EmptyStateProps = {
 export function EmptyState({ title, description, className }: EmptyStateProps) {
   return (
     <div
-      className={cn(
-        "px-6 py-12 text-center text-muted-foreground",
-        className
-      )}
+      className={cn("px-6 py-12 text-center text-muted-foreground", className)}
     >
       <h3 className="text-base font-medium text-foreground">{title}</h3>
       {description && (

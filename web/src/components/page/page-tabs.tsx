@@ -12,15 +12,14 @@ type PageTabsProps = {
   className?: string
 }
 
-export function PageTabs({ tabs, activeId, onChange, className }: PageTabsProps) {
+export function PageTabs({
+  tabs,
+  activeId,
+  onChange,
+  className,
+}: PageTabsProps) {
   return (
-    <div
-      role="tablist"
-      className={cn(
-        "mb-5 flex gap-1 border-b",
-        className
-      )}
-    >
+    <div role="tablist" className={cn("mb-5 flex gap-1 border-b", className)}>
       {tabs.map((tab) => {
         const selected = tab.id === activeId
         return (

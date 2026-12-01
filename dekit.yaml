@@ -1,0 +1,10 @@
+# dekit.yaml — 本地进程编排配置
+# 目标资源：Jetson Orin Nano（见 docs/dev/05-roadmap.md），
+# 前端 Vite :1420 通过 /api 代理到 cmd/api :8080（后端任务后续再接入）。
+tasks:
+  web:
+    label: "web :1420"
+    cmd: npm run dev
+    cwd: web
+    ready: { tcp: 1420 }
+    autostart: true

@@ -91,14 +91,21 @@ export type StockPoolItem = {
 }
 
 export const api = {
-  listStocks(params?: { market?: string; status?: string; search?: string; sort?: string }) {
+  listStocks(params?: {
+    market?: string
+    status?: string
+    search?: string
+    sort?: string
+  }) {
     const q = new URLSearchParams()
     if (params?.market) q.set("market", params.market)
     if (params?.status) q.set("status", params.status)
     if (params?.search) q.set("search", params.search)
     if (params?.sort) q.set("sort", params.sort)
     const qs = q.toString()
-    return request<{ stocks: StockListItem[] }>(`/data/stocks${qs ? `?${qs}` : ""}`)
+    return request<{ stocks: StockListItem[] }>(
+      `/data/stocks${qs ? `?${qs}` : ""}`
+    )
   },
 
   listDailyBars(stockCode: string, limit = 250) {
@@ -153,27 +160,42 @@ export const api = {
     )
   },
 
-  runAnalysis(body?: { stockCodes?: string[]; tradeDate?: string; modelVersion?: string }) {
+  runAnalysis(body?: {
+    stockCodes?: string[]
+    tradeDate?: string
+    modelVersion?: string
+  }) {
     return request<Task>("/analysis/run", {
       method: "POST",
       body: JSON.stringify(body ?? {}),
     })
   },
 
-  predictOnDemand(stockCode: string, tradeDate?: string, modelVersion?: string) {
+  predictOnDemand(
+    stockCode: string,
+    tradeDate?: string,
+    modelVersion?: string
+  ) {
     return request<Prediction>("/analysis/predict", {
       method: "POST",
       body: JSON.stringify({ stockCode, tradeDate, modelVersion }),
     })
   },
 
-  listPredictions(params?: { stockCode?: string; tradeDate?: string; modelVersion?: string; limit?: number }) {
+  listPredictions(params?: {
+    stockCode?: string
+    tradeDate?: string
+    modelVersion?: string
+    limit?: number
+  }) {
     const q = new URLSearchParams()
     if (params?.stockCode) q.set("stockCode", params.stockCode)
     if (params?.tradeDate) q.set("tradeDate", params.tradeDate)
     if (params?.modelVersion) q.set("modelVersion", params.modelVersion)
     if (params?.limit) q.set("limit", String(params.limit))
     const qs = q.toString()
-    return request<{ predictions: Prediction[] }>(`/analysis/results${qs ? `?${qs}` : ""}`)
+    return request<{ predictions: Prediction[] }>(
+      `/analysis/results${qs ? `?${qs}` : ""}`
+    )
   },
 }

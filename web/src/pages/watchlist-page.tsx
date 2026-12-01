@@ -53,7 +53,9 @@ export function WatchlistPage() {
 
   useEffect(() => {
     loadPool()
-      .catch((err) => showToast(err instanceof Error ? err.message : "加载失败"))
+      .catch((err) =>
+        showToast(err instanceof Error ? err.message : "加载失败")
+      )
       .finally(() => setLoading(false))
   }, [loadPool, showToast])
 
@@ -196,10 +198,14 @@ export function WatchlistPage() {
               {filtered.map((stock) => (
                 <DataTableRow key={stock.stockCode}>
                   <DataTableTd mono>{stock.stockCode}</DataTableTd>
-                  <DataTableTd>{marketLabel(stock.market as "A" | "US")}</DataTableTd>
+                  <DataTableTd>
+                    {marketLabel(stock.market as "A" | "US")}
+                  </DataTableTd>
                   <DataTableTd>{stock.source}</DataTableTd>
                   <DataTableTd numeric>
-                    {stock.completeness != null ? `${stock.completeness.toFixed(1)}%` : "—"}
+                    {stock.completeness != null
+                      ? `${stock.completeness.toFixed(1)}%`
+                      : "—"}
                   </DataTableTd>
                   <DataTableTd>
                     <StatusBadge
@@ -248,7 +254,10 @@ export function WatchlistPage() {
           <form onSubmit={handleAdd} className="grid gap-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-1.5">
-                <label htmlFor="stock-code" className="text-xs font-medium text-muted-foreground">
+                <label
+                  htmlFor="stock-code"
+                  className="text-xs font-medium text-muted-foreground"
+                >
                   股票代码
                 </label>
                 <Input
@@ -260,7 +269,10 @@ export function WatchlistPage() {
                 />
               </div>
               <div className="grid gap-1.5">
-                <label htmlFor="stock-market" className="text-xs font-medium text-muted-foreground">
+                <label
+                  htmlFor="stock-market"
+                  className="text-xs font-medium text-muted-foreground"
+                >
                   市场
                 </label>
                 <Select
@@ -278,7 +290,10 @@ export function WatchlistPage() {
               </div>
             </div>
             <div className="grid gap-1.5">
-              <label htmlFor="stock-tags" className="text-xs font-medium text-muted-foreground">
+              <label
+                htmlFor="stock-tags"
+                className="text-xs font-medium text-muted-foreground"
+              >
                 标签（可选）
               </label>
               <Input
@@ -297,7 +312,11 @@ export function WatchlistPage() {
               参与每日分析
             </label>
             <DialogFooter className="border-0 bg-transparent p-0">
-              <Button type="button" variant="secondary" onClick={() => setAddOpen(false)}>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setAddOpen(false)}
+              >
                 取消
               </Button>
               <Button type="submit">确认添加</Button>

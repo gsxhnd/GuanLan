@@ -22,10 +22,8 @@ function scoreToSignal(score: number): "hold" | "buy" | "sell" {
 }
 
 function signalBadge(signal: "hold" | "buy" | "sell") {
-  if (signal === "buy")
-    return <StatusBadge variant="success">buy</StatusBadge>
-  if (signal === "sell")
-    return <StatusBadge variant="danger">sell</StatusBadge>
+  if (signal === "buy") return <StatusBadge variant="success">buy</StatusBadge>
+  if (signal === "sell") return <StatusBadge variant="danger">sell</StatusBadge>
   return <StatusBadge variant="muted">hold</StatusBadge>
 }
 
@@ -75,17 +73,20 @@ export function AnalysisPage() {
             : "触发分析任务后，结果由 prediction 服务写回 DuckDB"
         }
         actions={
-          <Button variant="secondary" size="sm" onClick={run} disabled={loading}>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={run}
+            disabled={loading}
+          >
             {loading ? "触发中…" : "手动触发"}
           </Button>
         }
       />
 
-      {error ? (
-        <p className="text-sm text-destructive">{error}</p>
-      ) : null}
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
       {task ? (
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           任务 {task.taskId.slice(0, 8)} · {task.status}
         </p>
       ) : null}
@@ -122,7 +123,11 @@ export function AnalysisPage() {
               {rows.map((row) => {
                 const signal = scoreToSignal(row.score)
                 return (
-                  <DataTableRow key={row.predictionId || `${row.stockCode}-${row.tradeDate}`}>
+                  <DataTableRow
+                    key={
+                      row.predictionId || `${row.stockCode}-${row.tradeDate}`
+                    }
+                  >
                     <DataTableTd mono>{row.stockCode}</DataTableTd>
                     <DataTableTd>{row.tradeDate}</DataTableTd>
                     <DataTableTd>{signalBadge(signal)}</DataTableTd>

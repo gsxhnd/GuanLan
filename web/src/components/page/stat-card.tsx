@@ -26,12 +26,7 @@ export function StatCard({
   children,
 }: StatCardProps) {
   return (
-    <div
-      className={cn(
-        "rounded-lg border bg-card p-5 shadow-sm",
-        className
-      )}
-    >
+    <div className={cn("rounded-lg border bg-card p-5 shadow-sm", className)}>
       <div className="text-xs text-muted-foreground">{label}</div>
       {value != null && (
         <div className="mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums">

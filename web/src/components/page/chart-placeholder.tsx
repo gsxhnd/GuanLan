@@ -5,7 +5,10 @@ type ChartPlaceholderProps = {
   className?: string
 }
 
-export function ChartPlaceholder({ heights, className }: ChartPlaceholderProps) {
+export function ChartPlaceholder({
+  heights,
+  className,
+}: ChartPlaceholderProps) {
   return (
     <div
       className={cn(

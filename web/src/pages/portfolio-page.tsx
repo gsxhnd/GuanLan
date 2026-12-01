@@ -81,21 +81,45 @@ export function PortfolioPage() {
     NVDA: { name: "NVIDIA", qty: 80, cost: 62400, price: 128.2 },
   })
   const [trades, setTrades] = useState<Trade[]>([
-    { date: "2026-03-12", code: "600519.SH", side: "buy", price: 1680, qty: 200, fee: 120 },
-    { date: "2026-01-08", code: "AAPL", side: "buy", price: 185.2, qty: 500, fee: 8.5 },
+    {
+      date: "2026-03-12",
+      code: "600519.SH",
+      side: "buy",
+      price: 1680,
+      qty: 200,
+      fee: 120,
+    },
+    {
+      date: "2026-01-08",
+      code: "AAPL",
+      side: "buy",
+      price: 185.2,
+      qty: 500,
+      fee: 8.5,
+    },
   ])
   const [dividends, setDividends] = useState<Dividend[]>([
-    { date: "2026-05-20", code: "600519.SH", perShare: 27.67, total: 5534, note: "2025 年度" },
+    {
+      date: "2026-05-20",
+      code: "600519.SH",
+      perShare: 27.67,
+      total: 5534,
+      note: "2025 年度",
+    },
   ])
 
-  const [tradeDate, setTradeDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [tradeDate, setTradeDate] = useState(() =>
+    new Date().toISOString().slice(0, 10)
+  )
   const [tradeCode, setTradeCode] = useState("")
   const [tradeSide, setTradeSide] = useState<"buy" | "sell">("buy")
   const [tradePrice, setTradePrice] = useState("")
   const [tradeQty, setTradeQty] = useState("")
   const [tradeFee, setTradeFee] = useState("0")
 
-  const [divDate, setDivDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [divDate, setDivDate] = useState(() =>
+    new Date().toISOString().slice(0, 10)
+  )
   const [divCode, setDivCode] = useState("")
   const [divPerShare, setDivPerShare] = useState("")
   const [divTotal, setDivTotal] = useState("")
@@ -127,8 +151,7 @@ export function PortfolioPage() {
     const code = divCode.trim().toUpperCase()
     const per = Number(divPerShare) || 0
     const pos = positions[code]
-    const total =
-      Number(divTotal) || (pos ? per * pos.qty : 0)
+    const total = Number(divTotal) || (pos ? per * pos.qty : 0)
     return { total }
   }, [divCode, divPerShare, divTotal, positions])
 
@@ -268,45 +291,45 @@ export function PortfolioPage() {
               description="通过「交易入账」记录买入后，持仓将自动计算。"
             />
           ) : (
-          <DataTable>
-            <DataTableHead>
-              <DataTableTh>代码</DataTableTh>
-              <DataTableTh>名称</DataTableTh>
-              <DataTableTh numeric>数量</DataTableTh>
-              <DataTableTh numeric>均价</DataTableTh>
-              <DataTableTh numeric>总成本</DataTableTh>
-              <DataTableTh numeric>市值</DataTableTh>
-              <DataTableTh numeric>未实现</DataTableTh>
-            </DataTableHead>
-            <DataTableBody>
-              {Object.entries(positions).map(([code, p]) => {
-                const m = p.qty * p.price
-                const u = m - p.cost
-                const avg = p.cost / p.qty
-                return (
-                  <DataTableRow key={code}>
-                    <DataTableTd mono>{code}</DataTableTd>
-                    <DataTableTd>{p.name}</DataTableTd>
-                    <DataTableTd numeric>{p.qty}</DataTableTd>
-                    <DataTableTd numeric>{avg.toFixed(2)}</DataTableTd>
-                    <DataTableTd numeric>{formatMoney(p.cost)}</DataTableTd>
-                    <DataTableTd numeric>{formatMoney(m)}</DataTableTd>
-                    <DataTableTd
-                      numeric
-                      className={cn(
-                        u >= 0
-                          ? "text-green-600 dark:text-green-500"
-                          : "text-red-600 dark:text-red-500"
-                      )}
-                    >
-                      {u >= 0 ? "+" : ""}
-                      {formatMoney(u)}
-                    </DataTableTd>
-                  </DataTableRow>
-                )
-              })}
-            </DataTableBody>
-          </DataTable>
+            <DataTable>
+              <DataTableHead>
+                <DataTableTh>代码</DataTableTh>
+                <DataTableTh>名称</DataTableTh>
+                <DataTableTh numeric>数量</DataTableTh>
+                <DataTableTh numeric>均价</DataTableTh>
+                <DataTableTh numeric>总成本</DataTableTh>
+                <DataTableTh numeric>市值</DataTableTh>
+                <DataTableTh numeric>未实现</DataTableTh>
+              </DataTableHead>
+              <DataTableBody>
+                {Object.entries(positions).map(([code, p]) => {
+                  const m = p.qty * p.price
+                  const u = m - p.cost
+                  const avg = p.cost / p.qty
+                  return (
+                    <DataTableRow key={code}>
+                      <DataTableTd mono>{code}</DataTableTd>
+                      <DataTableTd>{p.name}</DataTableTd>
+                      <DataTableTd numeric>{p.qty}</DataTableTd>
+                      <DataTableTd numeric>{avg.toFixed(2)}</DataTableTd>
+                      <DataTableTd numeric>{formatMoney(p.cost)}</DataTableTd>
+                      <DataTableTd numeric>{formatMoney(m)}</DataTableTd>
+                      <DataTableTd
+                        numeric
+                        className={cn(
+                          u >= 0
+                            ? "text-green-600 dark:text-green-500"
+                            : "text-red-600 dark:text-red-500"
+                        )}
+                      >
+                        {u >= 0 ? "+" : ""}
+                        {formatMoney(u)}
+                      </DataTableTd>
+                    </DataTableRow>
+                  )
+                })}
+              </DataTableBody>
+            </DataTable>
           )}
         </ContentCard>
       )}
@@ -319,28 +342,30 @@ export function PortfolioPage() {
               description="点击「交易入账」添加买入或卖出流水。"
             />
           ) : (
-          <DataTable>
-            <DataTableHead>
-              <DataTableTh>日期</DataTableTh>
-              <DataTableTh>代码</DataTableTh>
-              <DataTableTh>方向</DataTableTh>
-              <DataTableTh numeric>价格</DataTableTh>
-              <DataTableTh numeric>数量</DataTableTh>
-              <DataTableTh numeric>费用</DataTableTh>
-            </DataTableHead>
-            <DataTableBody>
-              {trades.map((t, i) => (
-                <DataTableRow key={`${t.date}-${t.code}-${i}`}>
-                  <DataTableTd mono>{t.date}</DataTableTd>
-                  <DataTableTd mono>{t.code}</DataTableTd>
-                  <DataTableTd>{t.side === "buy" ? "买入" : "卖出"}</DataTableTd>
-                  <DataTableTd numeric>{t.price}</DataTableTd>
-                  <DataTableTd numeric>{t.qty}</DataTableTd>
-                  <DataTableTd numeric>{t.fee}</DataTableTd>
-                </DataTableRow>
-              ))}
-            </DataTableBody>
-          </DataTable>
+            <DataTable>
+              <DataTableHead>
+                <DataTableTh>日期</DataTableTh>
+                <DataTableTh>代码</DataTableTh>
+                <DataTableTh>方向</DataTableTh>
+                <DataTableTh numeric>价格</DataTableTh>
+                <DataTableTh numeric>数量</DataTableTh>
+                <DataTableTh numeric>费用</DataTableTh>
+              </DataTableHead>
+              <DataTableBody>
+                {trades.map((t, i) => (
+                  <DataTableRow key={`${t.date}-${t.code}-${i}`}>
+                    <DataTableTd mono>{t.date}</DataTableTd>
+                    <DataTableTd mono>{t.code}</DataTableTd>
+                    <DataTableTd>
+                      {t.side === "buy" ? "买入" : "卖出"}
+                    </DataTableTd>
+                    <DataTableTd numeric>{t.price}</DataTableTd>
+                    <DataTableTd numeric>{t.qty}</DataTableTd>
+                    <DataTableTd numeric>{t.fee}</DataTableTd>
+                  </DataTableRow>
+                ))}
+              </DataTableBody>
+            </DataTable>
           )}
         </ContentCard>
       )}
@@ -353,26 +378,26 @@ export function PortfolioPage() {
               description="点击「分红入账」登记现金分红，成本将自动下调。"
             />
           ) : (
-          <DataTable>
-            <DataTableHead>
-              <DataTableTh>日期</DataTableTh>
-              <DataTableTh>代码</DataTableTh>
-              <DataTableTh numeric>每股</DataTableTh>
-              <DataTableTh numeric>总额</DataTableTh>
-              <DataTableTh>备注</DataTableTh>
-            </DataTableHead>
-            <DataTableBody>
-              {dividends.map((d, i) => (
-                <DataTableRow key={`${d.date}-${d.code}-${i}`}>
-                  <DataTableTd mono>{d.date}</DataTableTd>
-                  <DataTableTd mono>{d.code}</DataTableTd>
-                  <DataTableTd numeric>{d.perShare ?? "—"}</DataTableTd>
-                  <DataTableTd numeric>{formatMoney(d.total)}</DataTableTd>
-                  <DataTableTd>{d.note}</DataTableTd>
-                </DataTableRow>
-              ))}
-            </DataTableBody>
-          </DataTable>
+            <DataTable>
+              <DataTableHead>
+                <DataTableTh>日期</DataTableTh>
+                <DataTableTh>代码</DataTableTh>
+                <DataTableTh numeric>每股</DataTableTh>
+                <DataTableTh numeric>总额</DataTableTh>
+                <DataTableTh>备注</DataTableTh>
+              </DataTableHead>
+              <DataTableBody>
+                {dividends.map((d, i) => (
+                  <DataTableRow key={`${d.date}-${d.code}-${i}`}>
+                    <DataTableTd mono>{d.date}</DataTableTd>
+                    <DataTableTd mono>{d.code}</DataTableTd>
+                    <DataTableTd numeric>{d.perShare ?? "—"}</DataTableTd>
+                    <DataTableTd numeric>{formatMoney(d.total)}</DataTableTd>
+                    <DataTableTd>{d.note}</DataTableTd>
+                  </DataTableRow>
+                ))}
+              </DataTableBody>
+            </DataTable>
           )}
         </ContentCard>
       )}
@@ -385,17 +410,38 @@ export function PortfolioPage() {
           <form onSubmit={handleTradeSubmit} className="grid gap-4">
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="grid gap-1.5">
-                <label className="text-xs font-medium text-muted-foreground">日期</label>
-                <Input type="date" required value={tradeDate} onChange={(e) => setTradeDate(e.target.value)} />
+                <label className="text-xs font-medium text-muted-foreground">
+                  日期
+                </label>
+                <Input
+                  type="date"
+                  required
+                  value={tradeDate}
+                  onChange={(e) => setTradeDate(e.target.value)}
+                />
               </div>
               <div className="grid gap-1.5">
-                <label className="text-xs font-medium text-muted-foreground">代码</label>
-                <Input placeholder="600519.SH" required value={tradeCode} onChange={(e) => setTradeCode(e.target.value)} />
+                <label className="text-xs font-medium text-muted-foreground">
+                  代码
+                </label>
+                <Input
+                  placeholder="600519.SH"
+                  required
+                  value={tradeCode}
+                  onChange={(e) => setTradeCode(e.target.value)}
+                />
               </div>
               <div className="grid gap-1.5">
-                <label className="text-xs font-medium text-muted-foreground">方向</label>
-                <Select value={tradeSide} onValueChange={(v) => v && setTradeSide(v as "buy" | "sell")}>
-                  <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <label className="text-xs font-medium text-muted-foreground">
+                  方向
+                </label>
+                <Select
+                  value={tradeSide}
+                  onValueChange={(v) => v && setTradeSide(v as "buy" | "sell")}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="buy">买入</SelectItem>
                     <SelectItem value="sell">卖出</SelectItem>
@@ -405,16 +451,38 @@ export function PortfolioPage() {
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="grid gap-1.5">
-                <label className="text-xs font-medium text-muted-foreground">价格</label>
-                <Input type="number" step="0.01" required value={tradePrice} onChange={(e) => setTradePrice(e.target.value)} />
+                <label className="text-xs font-medium text-muted-foreground">
+                  价格
+                </label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  required
+                  value={tradePrice}
+                  onChange={(e) => setTradePrice(e.target.value)}
+                />
               </div>
               <div className="grid gap-1.5">
-                <label className="text-xs font-medium text-muted-foreground">数量</label>
-                <Input type="number" required value={tradeQty} onChange={(e) => setTradeQty(e.target.value)} />
+                <label className="text-xs font-medium text-muted-foreground">
+                  数量
+                </label>
+                <Input
+                  type="number"
+                  required
+                  value={tradeQty}
+                  onChange={(e) => setTradeQty(e.target.value)}
+                />
               </div>
               <div className="grid gap-1.5">
-                <label className="text-xs font-medium text-muted-foreground">总费用</label>
-                <Input type="number" step="0.01" value={tradeFee} onChange={(e) => setTradeFee(e.target.value)} />
+                <label className="text-xs font-medium text-muted-foreground">
+                  总费用
+                </label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={tradeFee}
+                  onChange={(e) => setTradeFee(e.target.value)}
+                />
               </div>
             </div>
             <div className="rounded-lg border bg-muted/40 p-4 text-sm">
@@ -433,7 +501,13 @@ export function PortfolioPage() {
               </dl>
             </div>
             <DialogFooter className="border-0 bg-transparent p-0">
-              <Button type="button" variant="secondary" onClick={() => setTradeOpen(false)}>取消</Button>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setTradeOpen(false)}
+              >
+                取消
+              </Button>
               <Button type="submit">确认入账</Button>
             </DialogFooter>
           </form>
@@ -448,35 +522,72 @@ export function PortfolioPage() {
           <form onSubmit={handleDividendSubmit} className="grid gap-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-1.5">
-                <label className="text-xs font-medium text-muted-foreground">日期</label>
-                <Input type="date" required value={divDate} onChange={(e) => setDivDate(e.target.value)} />
+                <label className="text-xs font-medium text-muted-foreground">
+                  日期
+                </label>
+                <Input
+                  type="date"
+                  required
+                  value={divDate}
+                  onChange={(e) => setDivDate(e.target.value)}
+                />
               </div>
               <div className="grid gap-1.5">
-                <label className="text-xs font-medium text-muted-foreground">代码</label>
-                <Input required value={divCode} onChange={(e) => setDivCode(e.target.value)} />
+                <label className="text-xs font-medium text-muted-foreground">
+                  代码
+                </label>
+                <Input
+                  required
+                  value={divCode}
+                  onChange={(e) => setDivCode(e.target.value)}
+                />
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-1.5">
-                <label className="text-xs font-medium text-muted-foreground">每股分红 (¥)</label>
-                <Input type="number" step="0.01" value={divPerShare} onChange={(e) => setDivPerShare(e.target.value)} />
+                <label className="text-xs font-medium text-muted-foreground">
+                  每股分红 (¥)
+                </label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={divPerShare}
+                  onChange={(e) => setDivPerShare(e.target.value)}
+                />
               </div>
               <div className="grid gap-1.5">
-                <label className="text-xs font-medium text-muted-foreground">总分红 (¥)</label>
-                <Input type="number" step="0.01" value={divTotal} onChange={(e) => setDivTotal(e.target.value)} />
+                <label className="text-xs font-medium text-muted-foreground">
+                  总分红 (¥)
+                </label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={divTotal}
+                  onChange={(e) => setDivTotal(e.target.value)}
+                />
               </div>
             </div>
             <div className="rounded-lg border bg-muted/40 p-4 text-sm">
               <strong>成本调整预览</strong>
               <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
                 <dt className="text-muted-foreground">现金增加</dt>
-                <dd className="m-0 text-right font-mono">+{formatMoney(divPreview.total)}</dd>
+                <dd className="m-0 text-right font-mono">
+                  +{formatMoney(divPreview.total)}
+                </dd>
                 <dt className="text-muted-foreground">总成本下调</dt>
-                <dd className="m-0 text-right font-mono">−{formatMoney(divPreview.total)}</dd>
+                <dd className="m-0 text-right font-mono">
+                  −{formatMoney(divPreview.total)}
+                </dd>
               </dl>
             </div>
             <DialogFooter className="border-0 bg-transparent p-0">
-              <Button type="button" variant="secondary" onClick={() => setDividendOpen(false)}>取消</Button>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setDividendOpen(false)}
+              >
+                取消
+              </Button>
               <Button type="submit">确认入账</Button>
             </DialogFooter>
           </form>

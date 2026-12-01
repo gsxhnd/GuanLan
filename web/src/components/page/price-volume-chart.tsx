@@ -14,13 +14,22 @@ function normalize(values: number[]): number[] {
   return values.map((v) => 15 + ((v - min) / (max - min)) * 85)
 }
 
-export function PriceVolumeChart({ closes, volumes, className }: PriceVolumeChartProps) {
+export function PriceVolumeChart({
+  closes,
+  volumes,
+  className,
+}: PriceVolumeChartProps) {
   const priceHeights = normalize(closes)
   const volHeights = normalize(volumes)
 
   if (closes.length === 0) {
     return (
-      <div className={cn("flex h-full min-h-[220px] items-center justify-center text-sm text-muted-foreground", className)}>
+      <div
+        className={cn(
+          "flex h-full min-h-[220px] items-center justify-center text-sm text-muted-foreground",
+          className
+        )}
+      >
         暂无日频数据
       </div>
     )

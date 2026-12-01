@@ -9,12 +9,7 @@ export function DataTable({
 }) {
   return (
     <div className="overflow-x-auto">
-      <table
-        className={cn(
-          "w-full border-collapse text-sm",
-          className
-        )}
-      >
+      <table className={cn("w-full border-collapse text-sm", className)}>
         {children}
       </table>
     </div>

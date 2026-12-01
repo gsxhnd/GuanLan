@@ -19,7 +19,7 @@ export function useToast() {
     <div
       className={cn(
         "fixed right-6 bottom-6 z-50 rounded-lg bg-primary px-4 py-3 text-sm text-primary-foreground shadow-lg",
-        "animate-in fade-in slide-in-from-bottom-4 duration-200"
+        "animate-in duration-200 fade-in slide-in-from-bottom-4"
       )}
       role="status"
     >

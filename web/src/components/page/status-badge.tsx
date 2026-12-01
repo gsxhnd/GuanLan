@@ -38,10 +38,7 @@ export function StatusBadge({
   ...props
 }: StatusBadgeProps) {
   return (
-    <span
-      className={cn(badgeVariants({ variant, dot }), className)}
-      {...props}
-    >
+    <span className={cn(badgeVariants({ variant, dot }), className)} {...props}>
       {children}
     </span>
   )

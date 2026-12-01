@@ -51,7 +51,7 @@ uv run python -m quant.tools.pool_csv --csv data/000510cons.csv
 ```bash
 pnpm dev          # Vite :1420, proxies /api → :8080
 pnpm build        # tsc -b && vite build
-pnpm lint         # ESLint
+pnpm lint         # oxlint (oxc)
 pnpm typecheck    # tsc --noEmit
 ```
 
